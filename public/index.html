@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Pro — AI Demand Predictor</title>
+    <meta name="description" content="AI-powered canteen demand prediction with weekly and monthly analytics, smart recommendations, and real-time insights.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <path d="M14 2C7.37 2 2 7.37 2 14s5.37 12 12 12 12-5.37 12-12S20.63 2 14 2z" stroke="#FF5E00" stroke-width="1.5"/>
+                    <path d="M8 14l4 4 8-8" stroke="#FF5E00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">Canteen<span class="accent">Pro</span></span>
+                <span class="brand-sub">AI Engine v2.0</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">MAIN</div>
+            <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="predictor" id="nav-predictor">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+                <span>Predictor</span>
+            </a>
+            <div class="nav-label">ANALYTICS</div>
+            <a href="#" class="nav-item" data-page="weekly" id="nav-weekly">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                <span>Weekly Report</span>
+            </a>
+            <a href="#" class="nav-item" data-page="monthly" id="nav-monthly">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
+                <span>Monthly Report</span>
+            </a>
+            <div class="nav-label">TOOLS</div>
+            <a href="#" class="nav-item" data-page="recommendations" id="nav-recommendations">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+                <span>Recommendations</span>
+            </a>
+            <a href="#" class="nav-item" data-page="insights" id="nav-insights">
+                <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
+                <span>AI Insights</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="engine-status">
+                <div class="status-pulse"></div>
+                <div class="status-info">
+                    <span class="status-label">Groq Engine</span>
+                    <span class="status-model">llama-3.3-70b</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN SHELL ═══ -->
+    <main class="main-shell" id="main-shell">
+
+        <!-- TOP BAR -->
+        <header class="topbar" id="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu" id="mobile-menu" aria-label="Toggle sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="breadcrumb">
+                    <span class="bc-root">Canteen Pro</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <span class="bc-page" id="bc-page">Dashboard</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="live-chip">
+                    <span class="live-dot"></span>
+                    <span>LIVE</span>
+                </div>
+                <div class="clock" id="clock"></div>
+            </div>
+        </header>
+
+        <!-- ═══ PAGE: DASHBOARD ═══ -->
+        <section class="page active" id="page-dashboard">
+            <!-- Stat Cards Row -->
+            <div class="stat-row" id="stat-row">
+                <div class="stat-card glass" data-stat="total">
+                    <div class="stat-icon" style="--accent: #FF5E00">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Total Meals Today</span>
+                        <span class="stat-value" id="stat-total">685</span>
+                    </div>
+                    <div class="stat-trend up">+12%</div>
+                </div>
+                <div class="stat-card glass" data-stat="peak">
+                    <div class="stat-icon" style="--accent: #00D4FF">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Peak Hour</span>
+                        <span class="stat-value" id="stat-peak">12:30 PM</span>
+                    </div>
+                    <div class="stat-trend flat">Lunch</div>
+                </div>
+                <div class="stat-card glass" data-stat="weather">
+                    <div class="stat-icon" style="--accent: #FFBE0B">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Weather Impact</span>
+                        <span class="stat-value" id="stat-weather">Normal</span>
+                    </div>
+                    <div class="stat-trend neutral">☀️</div>
+                </div>
+                <div class="stat-card glass" data-stat="efficiency">
+                    <div class="stat-icon" style="--accent: #A855F7">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Efficiency Score</span>
+                        <span class="stat-value" id="stat-efficiency">87%</span>
+                    </div>
+                    <div class="stat-trend up">+5%</div>
+                </div>
+            </div>
+
+            <!-- Quick Predictor + Chart -->
+            <div class="dash-grid">
+                <div class="glass card-predictor" id="dash-predictor">
+                    <div class="card-head">
+                        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Quick Predict</h2>
+                        <span class="badge green">AI Powered</span>
+                    </div>
+                    <form id="predict-form" autocomplete="off">
+                        <div class="form-row">
+                            <div class="field">
+                                <label for="f-day">Day</label>
+                                <select id="f-day" required>
+                                    <option value="">Select</option>
+                                    <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="f-meal">Meal</label>
+                                <select id="f-meal" required>
+                                    <option value="">Select</option>
+                                    <option value="Breakfast">🌅 Breakfast</option>
+                                    <option value="Lunch">☀️ Lunch</option>
+                                    <option value="Dinner">🌙 Dinner</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="field">
+                                <label for="f-weather">Weather</label>
+                                <select id="f-weather" required>
+                                    <option value="">Select</option>
+                                    <option value="Sunny">☀️ Sunny</option>
+                                    <option value="Cloudy">☁️ Cloudy</option>
+                                    <option value="Rainy">🌧️ Rainy</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Event</label>
+                                <div class="toggle-row">
+                                    <input type="checkbox" id="f-event" class="sr-only">
+                                    <label for="f-event" class="toggle-track"><span class="toggle-thumb"></span></label>
+                                    <span class="toggle-label-text" id="event-label">Off</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" id="predict-btn">
+                            <span class="btn-content"><span class="btn-txt" id="btn-txt">Generate Prediction</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="glass card-results" id="card-results">
+                    <div class="card-head">
+                        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Analysis</h2>
+                    </div>
+                    <!-- Scanline Loader -->
+                    <div class="scanline" id="scanline"><div class="scan-beam"></div><div class="scan-text">Analyzing with AI...</div></div>
+                    <!-- Empty State -->
+                    <div class="empty-state" id="results-empty">
+                        <div class="empty-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,94,0,0.2)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+                        </div>
+                        <p>Select parameters and generate a prediction</p>
+                    </div>
+                    <!-- Filled State -->
+                    <div class="results-body" id="results-body" style="display:none">
+                        <div class="metrics-grid">
+                            <div class="metric-box primary"><span class="m-label">Predicted Qty</span><span class="m-value neon" id="r-qty">—</span><span class="m-unit">meals</span></div>
+                            <div class="metric-box"><span class="m-label">Confidence</span><div class="conf-track"><div class="conf-fill" id="r-conf-bar"></div></div><span class="m-value" id="r-conf">—</span></div>
+                            <div class="metric-box"><span class="m-label">Demand Level</span><span class="m-value badge-demand" id="r-demand">—</span></div>
+                            <div class="metric-box"><span class="m-label">Peak Hour</span><span class="m-value" id="r-peak">—</span></div>
+                        </div>
+                        <div class="reason-box">
+                            <div class="reason-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="#FF5E00"/></svg><span>Why this prediction?</span></div>
+                            <p id="r-reason">—</p>
+                        </div>
+                        <div class="tips-row" id="tips-row" style="display:none">
+                            <div class="reason-head" style="margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Preparation Tips</span></div>
+                            <ul id="r-tips" class="tips-list"></ul>
+                        </div>
+                        <div class="trending-row" id="trending-row" style="display:none">
+                            <div class="reason-head" style="margin-bottom:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D4FF" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/></svg><span>Trending Items</span></div>
+                            <div class="trending-chips" id="r-trending"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart + History Row -->
+            <div class="dash-grid">
+                <div class="glass card-chart" id="card-chart">
+                    <div class="card-head">
+                        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg> Demand Comparison</h2>
+                        <div class="chart-toggles">
+                            <button class="chip-btn active" data-chart="line" id="chart-line-btn">Line</button>
+                            <button class="chip-btn" data-chart="bar" id="chart-bar-btn">Bar</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="main-chart"></canvas></div>
+                    <div class="chart-footer">
+                        <span class="legend-dot" style="--c:#FF5E00"></span><span>Prediction</span>
+                        <span class="legend-dot" style="--c:rgba(255,255,255,0.25)"></span><span>Historical</span>
+                    </div>
+                </div>
+
+                <div class="glass card-history" id="card-history">
+                    <div class="card-head">
+                        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Recent History</h2>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table" id="history-table">
+                            <thead><tr><th>Date</th><th>Day</th><th>☀️</th><th>🎯</th><th>🌅</th><th>☀️</th><th>🌙</th></tr></thead>
+                            <tbody id="history-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAGE: PREDICTOR (detailed) ═══ -->
+        <section class="page" id="page-predictor">
+            <div class="page-header">
+                <h1>AI Demand Predictor Algorithm</h1>
+                <p>Understand how the system forecasts food demand</p>
+            </div>
+            
+            <div class="dash-grid">
+                <div class="glass" style="grid-column: 1 / -1;">
+                    <div class="card-head">
+                        <h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5E00" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg> How it works</h2>
+                    </div>
+                    <p style="color: var(--text2); line-height: 1.6; margin-bottom: 20px;">
+                        The Canteen Pro Demand Predictor utilizes a robust algorithmic model to forecast food requirements. It starts by analyzing 30 days of historical data to establish a <strong>base average</strong> for the specific day of the week and meal time requested.
+                    </p>
+                    <p style="color: var(--text2); line-height: 1.6; margin-bottom: 20px;">
+                        Once the base average is calculated, empirical weights are applied based on external factors:
+                    </p>
+                    
+                    <ul class="tips-list" style="margin-bottom: 20px; padding-left: 10px;">
+                        <li><strong>Time & Day:</strong> Weekends (Saturday, Sunday) generally see a 35% drop in demand. Friday lunches see a slight spike due to social patterns.</li>
+                        <li><strong>Weather:</strong> Rainy weather increases the demand for hot meals (Lunch, Dinner) by approximately 40%, while cloudy weather introduces a 10% generalized increase.</li>
+                        <li><strong>Special Events:</strong> Events like college fests or examinations temporarily skew standard patterns, yielding a ~30% multiplicative increase in food volume.</li>
+                    </ul>
+                    
+                    <div class="feature-info" style="margin-top: 20px;">
+                        <strong>Tip:</strong> You can test these parameters actively by navigating to the <strong>Dashboard</strong> and using the Quick Predict tool.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAGE: WEEKLY ═══ -->
+        <section class="page" id="page-weekly">
+            <div class="page-header"><h1>📊 Weekly Analytics</h1><p>Performance metrics for the last 7 days</p></div>
+            <div class="analytics-loader" id="weekly-loader">
+                <div class="loader-spinner"></div><span>Loading weekly data...</span>
+            </div>
+            <div id="weekly-content" style="display:none">
+                <div class="stat-row" id="weekly-stats"></div>
+                <div class="dash-grid">
+                    <div class="glass" id="weekly-chart-card">
+                        <div class="card-head"><h2>Daily Breakdown</h2></div>
+                        <div class="chart-wrap"><canvas id="weekly-chart"></canvas></div>
+                    </div>
+                    <div class="glass" id="weekly-table-card">
+                        <div class="card-head"><h2>Day by Day</h2></div>
+                        <div class="table-scroll">
+                            <table class="data-table"><thead><tr><th>Date</th><th>Day</th><th>Weather</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Total</th></tr></thead><tbody id="weekly-tbody"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAGE: MONTHLY ═══ -->
+        <section class="page" id="page-monthly">
+            <div class="page-header"><h1>📈 Monthly Analytics</h1><p>30-day performance overview</p></div>
+            <div class="analytics-loader" id="monthly-loader">
+                <div class="loader-spinner"></div><span>Loading monthly data...</span>
+            </div>
+            <div id="monthly-content" style="display:none">
+                <div class="stat-row" id="monthly-stats"></div>
+                <div class="dash-grid">
+                    <div class="glass" id="monthly-chart-card">
+                        <div class="card-head"><h2>30-Day Trend</h2></div>
+                        <div class="chart-wrap chart-tall"><canvas id="monthly-chart"></canvas></div>
+                    </div>
+                    <div class="glass" id="monthly-weather-card">
+                        <div class="card-head"><h2>Weather Impact Analysis</h2></div>
+                        <div class="chart-wrap"><canvas id="weather-chart"></canvas></div>
+                    </div>
+                </div>
+                <div class="glass" id="monthly-weeks-card" style="margin-top:24px">
+                    <div class="card-head"><h2>Weekly Breakdown</h2></div>
+                    <div class="weeks-grid" id="weeks-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAGE: RECOMMENDATIONS ═══ -->
+        <section class="page" id="page-recommendations">
+            <div class="page-header"><h1>⭐ Menu Recommendations</h1><p>AI-powered menu suggestions based on conditions</p></div>
+            <div class="glass rec-form-card">
+                <form id="rec-form" autocomplete="off">
+                    <div class="form-row four">
+                        <div class="field"><label for="r-day">Day</label><select id="r-day" required><option value="">Day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+                        <div class="field"><label for="r-meal">Meal</label><select id="r-meal" required><option value="">Meal</option><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option></select></div>
+                        <div class="field"><label for="r-weather">Weather</label><select id="r-weather" required><option value="">Weather</option><option value="Sunny">Sunny</option><option value="Cloudy">Cloudy</option><option value="Rainy">Rainy</option></select></div>
+                        <div class="field"><label>&nbsp;</label><button type="submit" class="btn-primary" id="rec-btn"><span class="btn-content"><span class="btn-txt" id="rec-btn-txt">Get Recommendations</span></span></button></div>
+                    </div>
+                </form>
+            </div>
+            <div class="scanline" id="rec-scanline" style="position:relative;min-height:80px;display:none;border-radius:16px;margin-top:24px"><div class="scan-beam"></div><div class="scan-text">Generating recommendations...</div></div>
+            <div id="rec-results" style="display:none">
+                <div class="rec-grid" id="rec-grid"></div>
+                <div class="dash-grid" style="margin-top:24px">
+                    <div class="glass suggestion-card" id="rec-suggestion"></div>
+                    <div class="glass suggestion-card" id="rec-waste"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAGE: INSIGHTS ═══ -->
+        <section class="page" id="page-insights">
+            <div class="page-header"><h1>🧠 AI Insights</h1><p>Deep analysis of canteen operations</p></div>
+            <div class="insights-toggle-row">
+                <button class="chip-btn active" id="insight-weekly-btn" data-tf="weekly">Weekly</button>
+                <button class="chip-btn" id="insight-monthly-btn" data-tf="monthly">Monthly</button>
+            </div>
+            <div class="scanline" id="insight-scanline" style="position:relative;min-height:80px;display:none;border-radius:16px;margin-top:24px"><div class="scan-beam"></div><div class="scan-text">AI is analyzing data...</div></div>
+            <div id="insight-results" style="display:none">
+                <div class="stat-row" id="insight-stats"></div>
+                <div class="insights-grid" id="insights-grid"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
